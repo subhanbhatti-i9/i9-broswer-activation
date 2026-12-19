@@ -1,0 +1,1 @@
+{"author":{"name":"SubhanBhatti"},"description":"i9 Broswer admin panel + Pro code licensing server. Publisher/Dev: SubhanBhatti","engines":{"node":">=18"},"license":"UNLICENSED","main":"server.js","name":"i9-broswer-server","scripts":{"start":"node server.js"},"version":"1.0.0"}

@@ -1,0 +1,44 @@
+{
+  "free": {
+    "label": "Free",
+    "priceRs": 0,
+    "maxProfiles": -1,
+    "maxProxy": 0,
+    "internalProxy": 0
+  },
+  "pro": {
+    "label": "Pro",
+    "priceRs": 499,
+    "maxProfiles": -1,
+    "maxProxy": -1,
+    "internalProxy": 6
+  },
+  "silver": {
+    "label": "Pro",
+    "priceRs": 499,
+    "maxProfiles": -1,
+    "maxProxy": -1,
+    "internalProxy": 6
+  },
+  "gold": {
+    "label": "Pro",
+    "priceRs": 499,
+    "maxProfiles": -1,
+    "maxProxy": -1,
+    "internalProxy": 6
+  },
+  "diamond": {
+    "label": "Pro",
+    "priceRs": 499,
+    "maxProfiles": -1,
+    "maxProxy": -1,
+    "internalProxy": 6
+  },
+  "platinum": {
+    "label": "Pro",
+    "priceRs": 499,
+    "maxProfiles": -1,
+    "maxProxy": -1,
+    "internalProxy": 6
+  }
+}
