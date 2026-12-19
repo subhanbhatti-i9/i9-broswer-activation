@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Login — i9 Broswer Admin Panel</title>
+<link rel="icon" href="/logo.png">
+<style>
+:root{
+  --bg:#050b18;--card:#0a1428;--card2:#0d1a33;--border:#16294d;--border2:#1e3a68;
+  --text:#eef3ff;--muted:#8fa8cf;--muted2:#5f789f;--blue:#2f7bff;--blue2:#1b5fe0;
+  --cyan:#00d4c5;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--text);
+  background:radial-gradient(1200px 600px at 70% -10%,#10275c 0%,var(--bg) 55%);min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+a{color:#7db1ff;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 26px 60px}
+
+/* Top bar */
+.topbar{display:flex;align-items:center;gap:16px;padding:18px 26px;border-bottom:1px solid var(--border);
+  background:rgba(6,13,29,.92);position:sticky;top:0;z-index:20;backdrop-filter:blur(6px)}
+.logo{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff;
+  background:linear-gradient(135deg,var(--cyan),var(--blue) 60%,#7c3aed);box-shadow:0 6px 20px rgba(47,123,255,.45)}
+.brand h1{font-size:21px;line-height:1.1}.brand h1 span{color:var(--blue)}
+.brand p{font-size:10px;letter-spacing:2.4px;color:var(--muted);margin-top:3px}
+.topnav{margin-left:auto;display:flex;align-items:center;gap:18px;font-size:14px}
+.topnav button{background:none;border:none;color:var(--text);font-size:14px;font-weight:600}
+.topnav button:hover{color:#7db1ff}
+.topnav .sep{color:var(--border2)}
+.btn{border:1px solid var(--border2);background:var(--card2);color:var(--text);padding:9px 17px;
+  border-radius:10px;font-size:13.5px;font-weight:700;transition:.15s}
+.btn:hover{border-color:var(--blue)}
+.btn.primary{background:linear-gradient(180deg,#3b87ff,var(--blue2));border-color:#3b87ff;color:#fff;
+  box-shadow:0 6px 18px rgba(47,123,255,.35)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.small{padding:6px 12px;font-size:12px;border-radius:8px}
+.btn.danger{color:#f87171;border-color:rgba(239,68,68,.45);background:transparent}
+.btn.success{color:#4ade80;border-color:rgba(34,197,94,.45);background:transparent}
+.btn:disabled{opacity:.5;cursor:wait}
+
+/* Login */
+#loginView{display:grid;place-items:center;min-height:100vh;padding:22px}
+.login-card{width:min(420px,100%);background:linear-gradient(180deg,#0c1a36,#081226);border:1px solid var(--border2);
+  border-radius:20px;padding:36px 32px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.65)}
+.login-card .logo{margin:0 auto 16px;width:66px;height:66px;font-size:29px;border-radius:19px}
+.login-card h2{font-size:25px}.login-card h2 span{color:var(--blue)}
+.login-card p{color:var(--muted);font-size:12px;letter-spacing:2.2px;margin:7px 0 26px}
+.login-card input{width:100%;height:46px;padding:0 15px;border-radius:11px;background:#060f22;
+  border:1px solid var(--border2);color:var(--text);font-size:15px;outline:none;margin-bottom:14px}
+.login-card input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,123,255,.22)}
+.login-card .btn{width:100%;padding:13px;font-size:15px}
+.login-err{color:#fca5a5;font-size:13px;min-height:20px;margin-top:12px}
+
+/* Dashboard */
+h2.page{font-size:31px;margin:34px 0 8px}
+.subtitle{color:var(--muted);font-size:14px;line-height:1.65;max-width:1050px}
+.subtitle strong{color:#a9c3ea}
+.stat-row{display:grid;gap:15px;margin-top:24px}
+.stat-row.five{grid-template-columns:repeat(5,1fr)}
+.stat-row.four{grid-template-columns:repeat(4,1fr);margin-top:15px}
+.stat-card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--border);
+  border-radius:var(--radius);padding:19px}
+.stat-num{font-size:29px;font-weight:900}
+.stat-label{color:#7db1ff;font-size:11px;font-weight:800;letter-spacing:1.1px;margin-top:6px;text-transform:uppercase}
+.stat-sub{color:var(--muted2);font-size:12px;margin-top:4px}
+.panel{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--border);
+  border-radius:17px;padding:24px;margin-top:24px}
+.panel h3{font-size:19px;margin-bottom:18px}
+.gen-grid{display:grid;grid-template-columns:130px 1.25fr 1fr 1fr 150px auto;gap:15px;align-items:end}
+label{display:block;font-size:12.5px;font-weight:700;color:#a9c3ea}
+label input,label select{width:100%;margin-top:8px;height:43px;padding:0 13px;border-radius:10px;
+  background:#060f22;border:1px solid var(--border2);color:var(--text);font-size:13.5px;outline:none}
+label input:focus,label select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,123,255,.22)}
+#genResult{margin-top:17px;padding:15px 17px;border-radius:12px;background:rgba(34,197,94,.08);
+  border:1px solid rgba(34,197,94,.45);font-size:14px;line-height:1.9;display:none}
+#genResult code{background:#060f22;border:1px solid var(--border2);padding:3px 10px;border-radius:8px;
+  font-size:14px;color:#86efac;user-select:all}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.tab-btn{border:1px solid var(--border2);background:var(--card);color:var(--muted);padding:9px 17px;
+  border-radius:10px;font-size:13px;font-weight:700}
+.tab-btn.active{background:linear-gradient(180deg,#3b87ff,var(--blue2));color:#fff;border-color:#3b87ff}
+.search-box{margin-left:auto}
+.search-box input{height:40px;width:270px;padding:0 14px;border-radius:10px;background:#060f22;
+  border:1px solid var(--border2);color:var(--text);font-size:13.5px;outline:none}
+.search-box input:focus{border-color:var(--blue)}
+.table-wrap{overflow-x:auto;margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:980px}
+th{text-align:left;color:#7db1ff;font-size:11px;letter-spacing:1px;text-transform:uppercase;
+  padding:11px 12px;border-bottom:1px solid var(--border2)}
+td{padding:13px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:hover td{background:rgba(47,123,255,.045)}
+.code-cell{font-family:Consolas,Menlo,monospace;font-weight:700;color:#a9c3ea;white-space:nowrap}
+.muted{color:var(--muted);font-size:12.5px;line-height:1.55}
+.badge{display:inline-block;padding:4px 11px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.4px;white-space:nowrap}
+.badge.active{background:rgba(34,197,94,.13);color:#4ade80;border:1px solid rgba(34,197,94,.45)}
+.badge.not_activated{background:rgba(47,123,255,.13);color:#7db1ff;border:1px solid var(--border2)}
+.badge.disabled{background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.45)}
+.badge.expired{background:rgba(245,158,11,.12);color:var(--amber);border:1px solid rgba(245,158,11,.45)}
+.badge.plan{background:var(--card);color:var(--text);border:1px solid var(--border2)}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.empty{text-align:center;color:var(--muted);padding:44px 10px;font-size:14.5px}
+.update-grid{display:grid;grid-template-columns:170px 1fr 1fr auto;gap:15px;align-items:end}
+#toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:60;background:#0d1f42;
+  border:1px solid var(--border2);padding:13px 22px;border-radius:12px;font-size:14px;font-weight:600;
+  box-shadow:0 16px 44px rgba(0,0,0,.55);display:none;max-width:90vw;text-align:center}
+
+/* Day (light) soft theme */
+:root[data-theme="light"]{
+  --bg:#eef3fb;--card:#ffffff;--card2:#f4f8fe;--border:#d7e2f2;--border2:#bccfe9;
+  --text:#17263f;--muted:#54698c;--muted2:#8496b5;
+}
+:root[data-theme="light"] body{background:radial-gradient(1200px 600px at 70% -10%,#dbe9ff 0%,var(--bg) 55%)}
+:root[data-theme="light"] .topbar{background:rgba(255,255,255,.92)}
+:root[data-theme="light"] .login-card{background:linear-gradient(180deg,#ffffff,#f2f7fe)}
+:root[data-theme="light"] .login-card input,
+:root[data-theme="light"] label input,
+:root[data-theme="light"] label select,
+:root[data-theme="light"] .search-box input{background:#ffffff}
+:root[data-theme="light"] .stat-label,
+:root[data-theme="light"] th,
+:root[data-theme="light"] a{color:#1b5fe0}
+:root[data-theme="light"] label{color:#33507e}
+:root[data-theme="light"] .subtitle strong{color:#33507e}
+:root[data-theme="light"] .code-cell{color:#1b5fe0}
+:root[data-theme="light"] #genResult code{background:#ffffff;color:#15803d}
+:root[data-theme="light"] #toast{background:#ffffff;color:var(--text)}
+:root[data-theme="light"] .badge.active{color:#15803d}
+:root[data-theme="light"] .badge.not_activated{color:#1b5fe0}
+:root[data-theme="light"] .btn.success{color:#15803d}
+@media(max-width:1050px){.stat-row.five{grid-template-columns:repeat(3,1fr)}.stat-row.four{grid-template-columns:repeat(2,1fr)}
+  .gen-grid,.update-grid{grid-template-columns:1fr 1fr}.topnav{gap:11px}}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div id="loginView">
+  <div class="login-card">
+    <img src="/logo.png" alt="i9 Broswer" style="width:78px;height:78px;border-radius:20px;margin-bottom:14px">
+    <h2>i9 <span>Broswer</span></h2>
+    <p>i9 Broswer · SUBHANBHATTI only</p>
+    <input id="adminUsername" type="text" placeholder="Username" autocomplete="username">
+    <input id="adminPassword" type="password" placeholder="Admin password" autocomplete="current-password">
+    <button class="btn primary" id="loginBtn">Login</button>
+    <button class="btn" id="themeToggleLogin" style="margin-top:11px">☀ Day Theme</button>
+    <div class="login-err" id="loginErr"></div>
+    <p style="letter-spacing:0;font-size:13px;margin:14px 0 0">Get Pro on WhatsApp: 03372738485</p>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div id="dashView" hidden>
+  <header class="topbar">
+    <img src="/logo.png" alt="i9 Broswer" style="width:46px;height:46px;border-radius:13px">
+    <div class="brand"><h1>i9 <span>Broswer</span></h1><p>SUBHANBHATTI · ADMIN PANEL</p></div>
+    <nav class="topnav">
+      <button id="navDashboard">Dashboard</button><span class="sep">|</span>
+      <button id="navUpdate">Publish Update</button><span class="sep">|</span>
+      <button id="navExport">Export CSV</button>
+      <button id="themeToggle">☀ Day</button>
+      <button class="btn small" id="logoutBtn">Logout</button>
+    </nav>
+  </header>
+
+  <div class="wrap">
+    <h2 class="page">Admin Dashboard</h2>
+    <p class="subtitle">i9 Broswer · Profiles aur sab access FREE · Proxy connect sirf Pro me ·
+      <strong>Pro Rs 499/month</strong> · 1 code = 1 device · validity 1 month from first activation ·
+      Get Pro on WhatsApp: 03372738485</p>
+
+    <div class="stat-row five" id="mainStats"></div>
+    <div class="stat-row four" id="planStats"></div>
+
+    <section class="panel" id="updatePanel" hidden>
+      <h3>Publish Update</h3>
+      <p class="muted" id="currentUpdate" style="margin:-8px 0 16px"></p>
+      <div class="update-grid">
+        <label>New Version<input id="updVersion" placeholder="1.0.1"></label>
+        <label>Download Link<input id="updUrl" placeholder="https://.../i9-Broswer-Setup.exe"></label>
+        <label>Update Notes<input id="updNotes" placeholder="e.g. Proxy speed behtar, bug fixes"></label>
+        <button class="btn primary" id="publishBtn" style="height:43px">Publish</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>Generate Pro Codes</h3>
+      <div class="gen-grid">
+        <label>Quantity (bulk)<input id="genQty" type="number" value="1" min="1" max="500"></label>
+        <label>Plan
+          <select id="genPlan">
+            <option value="pro">Pro — Rs 499/month · Proxy Connect · Unlimited External Proxy</option>
+          </select>
+        </label>
+        <label>Customer Name<input id="genName" placeholder="e.g. Ahmed Khan"></label>
+        <label>Customer Phone<input id="genPhone" placeholder="e.g. 03xx-xxxxxxx"></label>
+        <label>Validity (days, from first activation)<input id="genDays" type="number" value="30" min="1"></label>
+        <button class="btn primary" id="generateBtn" style="height:43px;padding:0 26px">Generate</button>
+      </div>
+      <div id="genResult"></div>
+    </section>
+
+    <section class="panel">
+      <div class="tabs" id="planTabs"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Pro Code</th><th>Plan</th><th>Customer</th><th>Status</th>
+            <th>Device</th><th>Activated / Expires</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="codesBody"></tbody>
+        </table>
+        <div class="empty" id="emptyState" hidden>Koi code nahi mila. Upar se naya Pro code generate karen.</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+function applyTheme(theme){
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem('i9AdminTheme', theme);
+  const label = theme === 'light' ? '🌙 Night' : '☀ Day';
+  if ($('themeToggle')) $('themeToggle').textContent = label;
+  if ($('themeToggleLogin')) $('themeToggleLogin').textContent = label + ' Theme';
+}
+function toggleTheme(){
+  applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+}
+let token = localStorage.getItem('i9AdminToken') || '';
+let planFilter = 'all';
+let searchQuery = '';
+let plans = {};
+let toastTimer = null;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = ts => ts ? new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—';
+const statusLabel = {active:'Active',not_activated:'Not Activated',disabled:'Disabled',expired:'Expired'};
+
+function toast(msg){
+  const el=$('toast'); el.textContent=msg; el.style.display='block';
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.style.display='none',4000);
+}
+async function api(path, options={}){
+  const res = await fetch(path, {
+    ...options,
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(options.headers||{})}
+  });
+  const body = await res.json().catch(()=>({}));
+  if(res.status===401 && token){ logout(); throw new Error('Session khatam — dobara login karen'); }
+  if(!res.ok || body.ok===false) throw new Error(body.error || ('Error '+res.status));
+  return body;
+}
+function showDash(show){
+  $('loginView').style.display = show ? 'none' : 'grid';
+  $('dashView').hidden = !show;
+}
+function logout(){
+  token=''; localStorage.removeItem('i9AdminToken'); showDash(false);
+}
+
+async function login(){
+  const btn=$('loginBtn'); btn.disabled=true; $('loginErr').textContent='';
+  try{
+    const res = await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:$('adminUsername').value,password:$('adminPassword').value})});
+    const body = await res.json();
+    if(!res.ok || !body.ok) throw new Error(body.error || 'Login failed');
+    token = body.token; localStorage.setItem('i9AdminToken', token);
+    $('adminPassword').value='';
+    showDash(true); await loadCodes();
+  }catch(e){ $('loginErr').textContent = e.message; }
+  btn.disabled=false;
+}
+
+function renderStats(s){
+  $('mainStats').innerHTML = [
+    [s.total,'Total Codes'],[s.active,'Active'],[s.notActivated,'Not Activated'],
+    [s.disabled,'Disabled'],[s.registeredDevices,'Registered Devices']
+  ].map(([n,l])=>`<div class="stat-card"><div class="stat-num">${n}</div><div class="stat-label">${l}</div></div>`).join('');
+  $('planStats').innerHTML = ['pro'].map(key=>{
+    const p=plans[key], st=s.plans[key]||{total:0,active:0,devices:0};
+    return `<div class="stat-card"><div class="stat-num">${st.total}</div>
+      <div class="stat-label">${p.label} · Rs ${p.priceRs.toLocaleString()}/month</div>
+      <div class="stat-sub">${st.active} active · ${st.devices} devices</div></div>`;
+  }).join('');
+  const counts={all:s.total}; for(const k of ['pro']) counts[k]=(s.plans[k]||{}).total||0;
+  $('planTabs').innerHTML =
+    [['all','All Codes'],['pro','Pro Codes']]
+    .map(([key,label])=>`<button class="tab-btn ${planFilter===key?'active':''}" data-plan-tab="${key}">${label} (${counts[key]})</button>`).join('')
+    + `<span class="search-box"><input id="searchInput" placeholder="Code, naam ya phone search karen…" value="${esc(searchQuery)}"></span>`;
+  $('searchInput').addEventListener('input', e=>{ searchQuery=e.target.value; debounceLoad(); });
+}
+let debounceTimer=null;
+function debounceLoad(){ clearTimeout(debounceTimer); debounceTimer=setTimeout(loadCodes,350); }
+
+function waLink(c){
+  let phone=String(c.customerPhone||'').replace(/\D/g,'');
+  if(!phone) return '';
+  if(phone.startsWith('0')) phone='92'+phone.slice(1);
+  const msg=encodeURIComponent(`Assalam o Alaikum! Aap ka i9 Broswer ${c.planLabel} Pro code: ${c.code}\nValidity: ${c.validityDays} days (first activation se)\n1 code = 1 device\nSoftware me PRO button se code activate karen. Shukriya! — SubhanBhatti`);
+  return `https://wa.me/${phone}?text=${msg}`;
+}
+
+function renderCodes(codes){
+  $('emptyState').hidden = codes.length>0;
+  $('codesBody').innerHTML = codes.map(c=>`<tr>
+    <td><span class="code-cell">${esc(c.code)}</span><br>
+      <button class="btn small" data-copy="${esc(c.code)}" style="margin-top:6px">Copy</button></td>
+    <td><span class="badge plan">${esc(c.planLabel)}</span><div class="muted" style="margin-top:5px">Rs ${plans[c.plan]?.priceRs.toLocaleString()}/mo</div></td>
+    <td>${esc(c.customerName)||'<span class="muted">—</span>'}<div class="muted">${esc(c.customerPhone)}</div></td>
+    <td><span class="badge ${c.status}">${statusLabel[c.status]}</span>
+      <div class="muted" style="margin-top:5px">${c.validityDays} days validity</div></td>
+    <td>${c.deviceId?esc(c.deviceName||'Registered'):'<span class="muted">Koi device nahi</span>'}
+      ${c.lastSeenAt?`<div class="muted">Last seen: ${fmt(c.lastSeenAt)}</div>`:''}</td>
+    <td><div class="muted">Activated: ${fmt(c.activatedAt)}</div><div class="muted">Expires: ${fmt(c.expiresAt)}</div></td>
+    <td><div class="actions">
+      ${c.status==='disabled'
+        ? `<button class="btn small success" data-action="enable" data-id="${c.id}">Enable</button>`
+        : `<button class="btn small danger" data-action="disable" data-id="${c.id}">Disable</button>`}
+      ${waLink(c)?`<a class="btn small" style="color:#4ade80;border-color:rgba(34,197,94,.45)" target="_blank" href="${waLink(c)}">WhatsApp</a>`:''}
+      ${c.deviceId?`<button class="btn small" data-action="reset-device" data-id="${c.id}">Reset Device</button>`:''}
+      <button class="btn small" data-action="extend" data-id="${c.id}">+30 Days</button>
+      <button class="btn small danger" data-action="delete" data-id="${c.id}">🗑 Delete Code</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+async function loadCodes(){
+  const q=new URLSearchParams({plan:planFilter,q:searchQuery});
+  const data=await api('/api/admin/codes?'+q);
+  plans=data.plans;
+  renderStats(data.stats);
+  renderCodes(data.codes);
+  $('currentUpdate').textContent = data.update
+    ? `Current published update: v${data.update.version} — ${data.update.downloadUrl}`
+    : 'Abhi koi update publish nahi hua.';
+}
+
+async function generate(){
+  const btn=$('generateBtn'); btn.disabled=true;
+  try{
+    const data=await api('/api/admin/codes/generate',{method:'POST',body:JSON.stringify({
+      quantity:$('genQty').value, plan:$('genPlan').value,
+      customerName:$('genName').value, customerPhone:$('genPhone').value,
+      validityDays:$('genDays').value
+    })});
+    const box=$('genResult'); box.style.display='block';
+    box.innerHTML=`✅ <strong>${data.created.length} code(s) ban gaye</strong> — customer ko bhej dein:<br>`
+      + data.created.map(c=>`<code>${esc(c.code)}</code>`).join(' ')
+      + `<br><button class="btn small" id="copyAllBtn" style="margin-top:8px">Saare Codes Copy Karo</button>`;
+    $('copyAllBtn').onclick=async()=>{
+      await navigator.clipboard.writeText(data.created.map(c=>c.code).join('\n'));
+      toast('Codes copy ho gaye');
+    };
+    await loadCodes();
+  }catch(e){ toast(e.message); }
+  btn.disabled=false;
+}
+
+document.addEventListener('click', async e=>{
+  const tab=e.target.closest('[data-plan-tab]');
+  if(tab){ planFilter=tab.dataset.planTab; return loadCodes().catch(err=>toast(err.message)); }
+  const copy=e.target.closest('[data-copy]');
+  if(copy){ await navigator.clipboard.writeText(copy.dataset.copy); return toast('Code copy ho gaya: '+copy.dataset.copy); }
+  const act=e.target.closest('[data-action]');
+  if(act){
+    const {action,id}=act.dataset;
+    const confirmMsg={
+      'disable':'Ye code disable karen? Customer ka Pro band ho jayega.',
+      'enable':'Ye code enable karen?',
+      'reset-device':'Device reset karen? Phir ye code kisi aur device par activate ho sakega.',
+      'extend':'Is code ki validity 30 din barha dein?',
+      'delete':'Ye code hamesha ke liye delete karen? Customer ka Pro foran band ho jayega.'
+    }[action];
+    if(!confirm(confirmMsg)) return;
+    try{
+      await api(`/api/admin/codes/${id}/${action}`,{method:'POST',body:JSON.stringify({days:30})});
+      toast({disable:'Code disable ho gaya',enable:'Code enable ho gaya','reset-device':'Device reset ho gaya',
+        extend:'Validity 30 din barh gayi',delete:'Code delete ho gaya'}[action]);
+      await loadCodes();
+    }catch(err){ toast(err.message); }
+  }
+});
+
+$('loginBtn').onclick=login;
+$('adminPassword').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+$('adminUsername').addEventListener('keydown',e=>{if(e.key==='Enter')$('adminPassword').focus();});
+$('logoutBtn').onclick=logout;
+$('generateBtn').onclick=generate;
+$('navDashboard').onclick=()=>{ $('updatePanel').hidden=true; window.scrollTo({top:0,behavior:'smooth'}); };
+$('navUpdate').onclick=()=>{
+  $('updatePanel').hidden=!$('updatePanel').hidden;
+  if(!$('updatePanel').hidden) $('updatePanel').scrollIntoView({behavior:'smooth'});
+};
+$('publishBtn').onclick=async()=>{
+  try{
+    const data=await api('/api/admin/publish-update',{method:'POST',body:JSON.stringify({
+      version:$('updVersion').value, downloadUrl:$('updUrl').value, notes:$('updNotes').value
+    })});
+    toast('Update v'+data.update.version+' publish ho gaya — users ko software me nazar aayega');
+    await loadCodes();
+  }catch(e){ toast(e.message); }
+};
+$('navExport').onclick=async()=>{
+  try{
+    const res=await fetch('/api/admin/export.csv',{headers:{'Authorization':'Bearer '+token}});
+    if(!res.ok) throw new Error('Export failed');
+    const blob=await res.blob();
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download='i9-broswer-codes.csv'; a.click();
+    URL.revokeObjectURL(a.href);
+    toast('CSV export ho gaya');
+  }catch(e){ toast(e.message); }
+};
+
+$('themeToggle').onclick = toggleTheme;
+$('themeToggleLogin').onclick = toggleTheme;
+applyTheme(localStorage.getItem('i9AdminTheme') || 'dark');
+if(token){ showDash(true); loadCodes().catch(()=>{ showDash(false); }); }
+else showDash(false);
+</script>
+</body>
+</html>
